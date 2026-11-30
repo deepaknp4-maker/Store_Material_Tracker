@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Store Helper Material Tracker</title>
+  <style>
+    :root {
+      --primary: #1e40af;
+      --primary-light: #dbeafe;
+      --success: #15803d;
+      --success-hover: #166534;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #cbd5e1;
+      --lpo: #0369a1;
+      --issue: #b45309;
+      --transfer: #6d28d9;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+    body { background: var(--bg); color: var(--text); padding-bottom: 40px; }
+
+    /* Header & Language Toggle */
+    header {
+      background: var(--primary);
+      color: #fff;
+      padding: 14px 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+    }
+    header h1 { font-size: 1.15rem; font-weight: 700; }
+
+    .lang-toggle {
+      display: flex;
+      background: rgba(255,255,255,0.2);
+      border-radius: 20px;
+      padding: 3px;
+    }
+    .lang-btn {
+      border: none;
+      background: transparent;
+      color: #fff;
+      padding: 6px 14px;
+      border-radius: 16px;
+      font-weight: 600;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .lang-btn.active {
+      background: #fff;
+      color: var(--primary);
+    }
+
+    .container { max-width: 900px; margin: 16px auto; padding: 0 14px; }
+
+    /* Navigation Tabs */
+    .nav-tabs {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .nav-btn {
+      flex: 1;
+      padding: 12px;
+      border: 2px solid var(--border);
+      background: var(--card);
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 0.95rem;
+      cursor: pointer;
+      color: var(--muted);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 8px;
+    }
+    .nav-btn.active {
+      border-color: var(--primary);
+      background: var(--primary-light);
+      color: var(--primary);
+    }
+    .badge-count {
+      background: var(--primary);
+      color: #fff;
+      padding: 2px 8px;
+      border-radius: 12px;
+      font-size: 0.8rem;
+    }
+
+    /* Card & Form */
+    .card {
+      background: var(--card);
+      border-radius: 12px;
+      padding: 18px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+      margin-bottom: 18px;
+    }
+    .card-title { font-size: 1rem; font-weight: 700; margin-bottom: 14px; color: var(--primary); }
+
+    /* Type Selector Pills */
+    .type-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .type-option input { display: none; }
+    .type-label {
+      display: block;
+      text-align: center;
+      padding: 11px 6px;
+      border: 2px solid var(--border);
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 0.88rem;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .type-option input:checked + .type-label.lpo { border-color: var(--lpo); background: #e0f2fe; color: var(--lpo); }
+    .type-option input:checked + .type-label.issue { border-color: var(--issue); background: #fef3c7; color: var(--issue); }
+    .type-option input:checked + .type-label.transfer { border-color: var(--transfer); background: #ede9fe; color: var(--transfer); }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    @media (max-width: 600px) { .form-grid { grid-template-columns: 1fr; } }
+
+    .form-group { display: flex; flex-direction: column; gap: 5px; }
+    .form-group.full { grid-column: 1 / -1; }
+    label { font-size: 0.85rem; font-weight: 600; color: #334155; }
+    input[type="text"], input[type="number"] {
+      padding: 11px 12px;
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.95rem;
+      outline: none;
+    }
+    input:focus { border-color: var(--primary); }
+
+    .btn-submit {
+      width: 100%;
+      margin-top: 14px;
+      padding: 13px;
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-submit:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    /* Pending Item List */
+    .item-card {
+      background: var(--card);
+      border-left: 5px solid var(--primary);
+      border-radius: 10px;
+      padding: 14px;
+      margin-bottom: 12px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .item-card.LPO { border-left-color: var(--lpo); }
+    .item-card.SAP_Issue { border-left-color: var(--issue); }
+    .item-card.SAP_Transfer { border-left-color: var(--transfer); }
+
+    .tag {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 6px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+    .tag.LPO { background: #e0f2fe; color: var(--lpo); }
+    .tag.SAP_Issue { background: #fef3c7; color: var(--issue); }
+    .tag.SAP_Transfer { background: #ede9fe; color: var(--transfer); }
+
+    .item-main { font-size: 1.02rem; font-weight: 700; margin-bottom: 4px; }
+    .item-sub { font-size: 0.85rem; color: var(--muted); line-height: 1.45; }
+    .dest-highlight { color: #0f172a; font-weight: 700; background: #f8fafc; padding: 2px 6px; border-radius: 4px; border: 1px solid #e2e8f0; }
+
+    .btn-handover {
+      background: var(--success);
+      color: #fff;
+      border: none;
+      padding: 11px 16px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .btn-handover:hover { background: var(--success-hover); }
+
+    /* History Table */
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+    th, td { padding: 10px 8px; border-bottom: 1px solid #e2e8f0; text-align: left; }
+    th { background: #f8fafc; font-weight: 700; color: #334155; }
+    .status-pill { padding: 3px 8px; border-radius: 12px; font-size: 0.75rem; font-weight: 700; }
+    .status-Pending { background: #fef3c7; color: #b45309; }
+    .status-Delivered { background: #dcfce7; color: #15803d; }
+
+    .search-bar {
+      width: 100%;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.92rem;
+    }
+
+    .loader { text-align: center; padding: 20px; color: var(--muted); font-weight: 600; }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1 data-i18n="appTitle">Store Material Tracker</h1>
+  <div class="lang-toggle">
+    <button class="lang-btn active" id="btn-en" onclick="setLang('en')">English</button>
+    <button class="lang-btn" id="btn-bn" onclick="setLang('bn')">বাংলা</button>
+  </div>
+</header>
+
+<div class="container">
+  <!-- Navigation -->
+  <div class="nav-tabs">
+    <button class="nav-btn active" id="tab-pending" onclick="switchTab('pending')">
+      <span data-i18n="navPending">Pending Handover</span>
+      <span class="badge-count" id="pending-count">0</span>
+    </button>
+    <button class="nav-btn" id="tab-history" onclick="switchTab('history')">
+      <span data-i18n="navHistory">Full History</span>
+    </button>
+  </div>
+
+  <!-- PENDING VIEW -->
+  <div id="view-pending">
+    <!-- Add Material Form -->
+    <div class="card">
+      <div class="card-title" data-i18n="addTitle">+ Add Received Material</div>
+      <form id="materialForm" onsubmit="addMaterial(event)">
+        <div class="type-grid">
+          <label class="type-option">
+            <input type="radio" name="matType" value="LPO" checked onchange="updateRefLabel()" />
+            <span class="type-label lpo" data-i18n="typeLpo">LPO (Supplier)</span>
+          </label>
+          <label class="type-option">
+            <input type="radio" name="matType" value="SAP_Issue" onchange="updateRefLabel()" />
+            <span class="type-label issue" data-i18n="typeIssue">SAP Issue</span>
+          </label>
+          <label class="type-option">
+            <input type="radio" name="matType" value="SAP_Transfer" onchange="updateRefLabel()" />
+            <span class="type-label transfer" data-i18n="typeTransfer">SAP Transfer</span>
+          </label>
+        </div>
+
+        <div class="form-grid">
+          <div class="form-group">
+            <label id="refLabel" data-i18n="refLpo">LPO Number *</label>
+            <input type="text" id="refNo" required placeholder="e.g. LPO-45012" />
+          </div>
+          <div class="form-group">
+            <label data-i18n="qtyLabel">Quantity / Boxes</label>
+            <input type="text" id="qty" placeholder="e.g. 5 Nos / 2 Boxes" />
+          </div>
+          <div class="form-group full">
+            <label data-i18n="itemLabel">Material / Item Description *</label>
+            <input type="text" id="itemDetails" required placeholder="e.g. Pressure Gauge, Cables..." />
+          </div>
+          <div class="form-group full">
+            <label data-i18n="destLabel">Handover To (Site / Person / Dept) *</label>
+            <input type="text" id="destination" required placeholder="e.g. Site B - Mr. Rahim / MEP Team" />
+          </div>
+        </div>
+
+        <button type="submit" class="btn-submit" id="submitBtn" data-i18n="btnAdd">Save Material</button>
+      </form>
+    </div>
+
+    <!-- Pending List -->
+    <div class="card-title" data-i18n="pendingListTitle">Items Waiting for Handover</div>
+    <div id="loadingPending" class="loader" data-i18n="loading">Loading data...</div>
+    <div id="pendingList"></div>
+  </div>
+
+  <!-- HISTORY VIEW -->
+  <div id="view-history" class="hidden">
+    <div class="card">
+      <div class="card-title" data-i18n="historyTitle">All Material Logs (Received & Handed Over)</div>
+      <input type="text" id="searchInput" class="search-bar" onkeyup="renderHistory()" placeholder="Search LPO, SAP No, Item, Destination..." />
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th data-i18n="thType">Type & No.</th>
+              <th data-i18n="thItem">Material</th>
+              <th data-i18n="thDest">Give To</th>
+              <th data-i18n="thReceived">Received Date</th>
+              <th data-i18n="thHanded">Handed Over Date</th>
+              <th data-i18n="thStatus">Status</th>
+            </tr>
+          </thead>
+          <tbody id="historyBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // REPLACE WITH YOUR GOOGLE APPS SCRIPT WEB APP URL
+  const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwLHW4A6EvSMmPrGQgXedP3s7h_re-4HSO8uyX_sbTH0VrOCRPOUV83oPHiME9QgD6w/exec";
+
+  let currentLang = 'en';
+  let allRecords = [];
+
+  const translations = {
+    en: {
+      appTitle: "Store Material Tracker",
+      navPending: "Pending Handover",
+      navHistory: "History",
+      addTitle: "+ Add Received Material",
+      typeLpo: "LPO (Supplier)",
+      typeIssue: "SAP Issue",
+      typeTransfer: "SAP Transfer",
+      refLpo: "LPO Number *",
+      refIssue: "SAP Issue Number *",
+      refTransfer: "SAP Transfer Number *",
+      qtyLabel: "Quantity / Unit",
+      itemLabel: "Material Description *",
+      destLabel: "Handover To (Person / Site / Dept) *",
+      btnAdd: "Add to List",
+      saving: "Saving...",
+      pendingListTitle: "Waiting to Hand Over",
+      loading: "Loading data from Google Sheet...",
+      noPending: "No pending materials. All items handed over!",
+      giveTo: "Give To:",
+      receivedAt: "Received:",
+      btnHandover: "✓ Handed Over",
+      confirmHandover: "Confirm this material has been handed over?",
+      historyTitle: "Complete Material History",
+      thType: "Type / Ref No",
+      thItem: "Material & Qty",
+      thDest: "Handover To",
+      thReceived: "Received Time",
+      thHanded: "Handed Over Time",
+      thStatus: "Status",
+      statusPending: "Pending",
+      statusDelivered: "Handed Over",
+      searchPlaceholder: "Search LPO, SAP No, Item or Person..."
+    },
+    bn: {
+      appTitle: "স্টোর মালামাল ট্র্যাকার",
+      navPending: "দেওয়া বাকি আছে",
+      navHistory: "সম্পূর্ণ ইতিহাস (History)",
+      addTitle: "+ নতুন আসা মালামাল যোগ করুন",
+      typeLpo: "LPO (সাপ্লায়ার)",
+      typeIssue: "SAP ইস্যু",
+      typeTransfer: "SAP ট্রান্সফার",
+      refLpo: "LPO নম্বর *",
+      refIssue: "SAP ইস্যু নম্বর *",
+      refTransfer: "SAP ট্রান্সফার নম্বর *",
+      qtyLabel: "পরিমাণ (Quantity)",
+      itemLabel: "মালামালের বিবরণ *",
+      destLabel: "কাকে দিতে হবে (ব্যক্তি / সাইট / বিভাগ) *",
+      btnAdd: "তালিকায় যোগ করুন",
+      saving: "সেভ হচ্ছে...",
+      pendingListTitle: "হস্তান্তরের অপেক্ষায় থাকা মালামাল",
+      loading: "গুগল শিট থেকে তথ্য লোড হচ্ছে...",
+      noPending: "দেওয়ার মতো কোনো মালামাল বাকি নেই!",
+      giveTo: "কাকে দেবেন:",
+      receivedAt: "আসার সময়:",
+      btnHandover: "✓ দেওয়া হয়েছে",
+      confirmHandover: "আপনি কি নিশ্চিত যে এই মালামালটি হস্তান্তর করা হয়েছে?",
+      historyTitle: "সকল মালামালের হিসাব (আসা এবং দেওয়ার তারিখ)",
+      thType: "ধরন ও নম্বর",
+      thItem: "মালামাল ও পরিমাণ",
+      thDest: "কাকে দেওয়া হয়েছে",
+      thReceived: "আসার তারিখ ও সময়",
+      thHanded: "দেওয়ার তারিখ ও সময়",
+      thStatus: "অবস্থা",
+      statusPending: "বাকি আছে",
+      statusDelivered: "দেওয়া হয়েছে",
+      searchPlaceholder: "LPO, SAP নম্বর, মালামাল বা নাম খুঁজুন..."
+    }
+  };
+
+  function setLang(lang) {
+    currentLang = lang;
+    document.getElementById('btn-en').classList.toggle('active', lang === 'en');
+    document.getElementById('btn-bn').classList.toggle('active', lang === 'bn');
+
+    document.querySelectorAll('[data-i18n]').forEach(el => {
+      const key = el.getAttribute('data-i18n');
+      if (translations[lang][key]) el.textContent = translations[lang][key];
+    });
+
+    document.getElementById('searchInput').placeholder = translations[lang].searchPlaceholder;
+    updateRefLabel();
+    renderPending();
+    renderHistory();
+  }
+
+  function updateRefLabel() {
+    const type = document.querySelector('input[name="matType"]:checked').value;
+    const label = document.getElementById('refLabel');
+    if (type === 'LPO') label.textContent = translations[currentLang].refLpo;
+    if (type === 'SAP_Issue') label.textContent = translations[currentLang].refIssue;
+    if (type === 'SAP_Transfer') label.textContent = translations[currentLang].refTransfer;
+  }
+
+  function switchTab(tab) {
+    document.getElementById('tab-pending').classList.toggle('active', tab === 'pending');
+    document.getElementById('tab-history').classList.toggle('active', tab === 'history');
+    document.getElementById('view-pending').classList.toggle('hidden', tab !== 'pending');
+    document.getElementById('view-history').classList.toggle('hidden', tab !== 'history');
+  }
+
+  function formatTypeLabel(type) {
+    if (type === 'LPO') return translations[currentLang].typeLpo;
+    if (type === 'SAP_Issue') return translations[currentLang].typeIssue;
+    if (type === 'SAP_Transfer') return translations[currentLang].typeTransfer;
+    return type;
+  }
+
+  async function fetchData() {
+    document.getElementById('loadingPending').classList.remove('hidden');
+    try {
+      const res = await fetch(SCRIPT_URL);
+      const json = await res.json();
+      if (json.status === 'success') {
+        allRecords = json.data.reverse(); // Show newest first
+        renderPending();
+        renderHistory();
+      }
+    } catch (err) {
+      console.error("Fetch error:", err);
+    } finally {
+      document.getElementById('loadingPending').classList.add('hidden');
+    }
+  }
+
+  async function addMaterial(e) {
+    e.preventDefault();
+    const btn = document.getElementById('submitBtn');
+    btn.disabled = true;
+    btn.textContent = translations[currentLang].saving;
+
+    const payload = {
+      action: 'add',
+      type: document.querySelector('input[name="matType"]:checked').value,
+      refNo: document.getElementById('refNo').value.trim(),
+      qty: document.getElementById('qty').value.trim() || '1',
+      itemDetails: document.getElementById('itemDetails').value.trim(),
+      destination: document.getElementById('destination').value.trim()
+    };
+
+    try {
+      const res = await fetch(SCRIPT_URL, {
+        method: 'POST',
+        body: JSON.stringify(payload)
+      });
+      const json = await res.json();
+      if (json.status === 'success') {
+        document.getElementById('materialForm').reset();
+        updateRefLabel();
+        await fetchData();
+      }
+    } catch (err) {
+      alert("Error saving data. Check your internet or Script URL.");
+    } finally {
+      btn.disabled = false;
+      btn.textContent = translations[currentLang].btnAdd;
+    }
+  }
+
+  async function markHandedOver(id, btnEl) {
+    if (!confirm(translations[currentLang].confirmHandover)) return;
+    btnEl.disabled = true;
+    btnEl.textContent = "...";
+
+    try {
+      const res = await fetch(SCRIPT_URL, {
+        method: 'POST',
+        body: JSON.stringify({ action: 'handover', id: id })
+      });
+      const json = await res.json();
+      if (json.status === 'success') {
+        await fetchData();
+      }
+    } catch (err) {
+      alert("Error updating status.");
+      btnEl.disabled = false;
+      btnEl.textContent = translations[currentLang].btnHandover;
+    }
+  }
+
+  function renderPending() {
+    const listEl = document.getElementById('pendingList');
+    const pending = allRecords.filter(r => r.status === 'Pending');
+    document.getElementById('pending-count').textContent = pending.length;
+
+    if (pending.length === 0) {
+      listEl.innerHTML = `<div class="loader">${translations[currentLang].noPending}</div>`;
+      return;
+    }
+
+    listEl.innerHTML = pending.map(item => `
+      <div class="item-card ${item.type}">
+        <div>
+          <span class="tag ${item.type}">${formatTypeLabel(item.type)} : #${item.refNo}</span>
+          <div class="item-main">${item.itemDetails} <span style="font-weight:500;color:#475569;">(${item.qty})</span></div>
+          <div class="item-sub">
+            ${translations[currentLang].giveTo} <span class="dest-highlight">${item.destination}</span><br/>
+            ${translations[currentLang].receivedAt} ${item.receivedTime}
+          </div>
+        </div>
+        <button class="btn-handover" onclick="markHandedOver('${item.id}', this)">
+          ${translations[currentLang].btnHandover}
+        </button>
+      </div>
+    `).join('');
+  }
+
+  function renderHistory() {
+    const tbody = document.getElementById('historyBody');
+    const q = document.getElementById('searchInput').value.toLowerCase();
+
+    const filtered = allRecords.filter(r =>
+      r.refNo.toLowerCase().includes(q) ||
+      r.itemDetails.toLowerCase().includes(q) ||
+      r.destination.toLowerCase().includes(q) ||
+      r.type.toLowerCase().includes(q)
+    );
+
+    tbody.innerHTML = filtered.map(r => `
+      <tr>
+        <td><strong>${formatTypeLabel(r.type)}</strong><br><span style="color:#475569">#${r.refNo}</span></td>
+        <td>${r.itemDetails} <small>(${r.qty})</small></td>
+        <td><strong>${r.destination}</strong></td>
+        <td>${r.receivedTime}</td>
+        <td>${r.handedOverTime || '-'}</td>
+        <td>
+          <span class="status-pill status-${r.status}">
+            ${r.status === 'Pending' ? translations[currentLang].statusPending : translations[currentLang].statusDelivered}
+          </span>
+        </td>
+      </tr>
+    `).join('');
+  }
+
+  // Initial load
+  fetchData();
+</script>
+</body>
+</html>
