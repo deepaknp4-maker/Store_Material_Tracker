@@ -40,7 +40,6 @@
       background-repeat: no-repeat;
     }
 
-    /* Soft tint so colorful UI cards pop cleanly over the pure vector background */
     body::before {
       content: "";
       position: fixed;
@@ -55,7 +54,6 @@
       z-index: 1;
     }
 
-    /* Colorful Header */
     header {
       background: linear-gradient(90deg, #4338ca 0%, #6d28d9 50%, #db2777 100%);
       color: #fff;
@@ -108,7 +106,6 @@
       padding: 0 14px;
     }
 
-    /* Navigation Tabs */
     .nav-tabs {
       display: flex;
       gap: 10px;
@@ -153,7 +150,6 @@
       color: #0f172a;
     }
 
-    /* Card & Form */
     .card {
       background: var(--card);
       border-radius: 16px;
@@ -175,7 +171,6 @@
       box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
     }
 
-    /* Type Selector Pills */
     .type-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -275,7 +270,17 @@
     .btn-submit:active { transform: scale(0.99); }
     .btn-submit:disabled { opacity: 0.6; cursor: not-allowed; }
 
-    /* Pending Item List */
+    .status-msg {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      display: none;
+    }
+    .status-msg.err { display: block; background: #fee2e2; color: #991b1b; }
+    .status-msg.ok { display: block; background: #dcfce7; color: #166534; }
+
     .item-card {
       background: var(--card);
       border-left: 6px solid var(--primary);
@@ -344,7 +349,6 @@
 
     .btn-handover:hover { filter: brightness(1.05); }
 
-    /* History Table */
     .table-wrap { overflow-x: auto; }
     table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
     th, td { padding: 10px 8px; border-bottom: 1px solid #e2e8f0; text-align: left; }
@@ -398,7 +402,6 @@
 </header>
 
 <div class="container">
-  <!-- Navigation -->
   <div class="nav-tabs">
     <button class="nav-btn active" id="tab-pending" onclick="switchTab('pending')">
       <span data-i18n="navPending">Pending Handover</span>
@@ -409,9 +412,7 @@
     </button>
   </div>
 
-  <!-- PENDING VIEW -->
   <div id="view-pending">
-    <!-- Add Material Form -->
     <div class="card">
       <div class="card-title" data-i18n="addTitle">+ Add Received Material</div>
       <form id="materialForm" onsubmit="addMaterial(event)">
@@ -450,16 +451,15 @@
         </div>
 
         <button type="submit" class="btn-submit" id="submitBtn" data-i18n="btnAdd">Save Material</button>
+        <div id="formStatus" class="status-msg"></div>
       </form>
     </div>
 
-    <!-- Pending List -->
     <div class="card-title" data-i18n="pendingListTitle">Items Waiting for Handover</div>
     <div id="loadingPending" class="loader" data-i18n="loading">Loading data...</div>
     <div id="pendingList"></div>
   </div>
 
-  <!-- HISTORY VIEW -->
   <div id="view-history" class="hidden">
     <div class="card">
       <div class="card-title" data-i18n="historyTitle">All Material Logs (Received & Handed Over)</div>
@@ -484,7 +484,6 @@
 </div>
 
 <script>
-  // REPLACE WITH YOUR GOOGLE APPS SCRIPT WEB APP URL
   const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwLHW4A6EvSMmPrGQgXedP3s7h_re-4HSO8uyX_sbTH0VrOCRPOUV83oPHiME9QgD6w/exec";
 
   let currentLang = 'en';
@@ -507,6 +506,8 @@
       destLabel: "Handover To (Person / Site / Dept) *",
       btnAdd: "Add to List",
       saving: "Saving...",
+      savedOk: "Saved to Google Sheet!",
+      saveErr: "Could not save. Check Apps Script deployment ('Anyone') and 'Data' sheet tab name.",
       pendingListTitle: "Waiting to Hand Over",
       loading: "Loading data from Google Sheet...",
       noPending: "No pending materials. All items handed over!",
@@ -541,6 +542,8 @@
       destLabel: "কাকে দিতে হবে (ব্যক্তি / সাইট / বিভাগ) *",
       btnAdd: "তালিকায় যোগ করুন",
       saving: "সেভ হচ্ছে...",
+      savedOk: "গুগল শিটে সেভ হয়েছে!",
+      saveErr: "সেভ করা যায়নি। Apps Script ডিপ্লয়মেন্ট ('Anyone') এবং 'Data' শিট নাম যাচাই করুন।",
       pendingListTitle: "হস্তান্তরের অপেক্ষায় থাকা মালামাল",
       loading: "গুগল শিট থেকে তথ্য লোড হচ্ছে...",
       noPending: "দেওয়ার মতো কোনো মালামাল বাকি নেই!",
@@ -560,6 +563,12 @@
       searchPlaceholder: "LPO, SAP নম্বর, মালামাল বা নাম খুঁজুন..."
     }
   };
+
+  function showStatus(type, text) {
+    const el = document.getElementById('formStatus');
+    el.className = `status-msg ${type}`;
+    el.textContent = text;
+  }
 
   function setLang(lang) {
     currentLang = lang;
@@ -599,18 +608,37 @@
     return type;
   }
 
+  async function sendPost(payload) {
+    const res = await fetch(SCRIPT_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(payload)
+    });
+    const text = await res.text();
+    try {
+      const json = JSON.parse(text);
+      return json.status === 'success';
+    } catch (_) {
+      return res.ok;
+    }
+  }
+
   async function fetchData() {
     document.getElementById('loadingPending').classList.remove('hidden');
+    document.getElementById('loadingPending').textContent = translations[currentLang].loading;
     try {
-      const res = await fetch(SCRIPT_URL);
+      const res = await fetch(`${SCRIPT_URL}?t=${Date.now()}`);
       const json = await res.json();
       if (json.status === 'success') {
-        allRecords = json.data.reverse();
+        allRecords = (json.data || []).reverse();
         renderPending();
         renderHistory();
+      } else {
+        document.getElementById('loadingPending').textContent = translations[currentLang].saveErr;
       }
     } catch (err) {
       console.error("Fetch error:", err);
+      document.getElementById('loadingPending').textContent = translations[currentLang].saveErr;
     } finally {
       document.getElementById('loadingPending').classList.add('hidden');
     }
@@ -621,6 +649,7 @@
     const btn = document.getElementById('submitBtn');
     btn.disabled = true;
     btn.textContent = translations[currentLang].saving;
+    showStatus('', '');
 
     const payload = {
       action: 'add',
@@ -632,18 +661,18 @@
     };
 
     try {
-      const res = await fetch(SCRIPT_URL, {
-        method: 'POST',
-        body: JSON.stringify(payload)
-      });
-      const json = await res.json();
-      if (json.status === 'success') {
+      const ok = await sendPost(payload);
+      if (ok) {
         document.getElementById('materialForm').reset();
         updateRefLabel();
+        showStatus('ok', translations[currentLang].savedOk);
         await fetchData();
+      } else {
+        showStatus('err', translations[currentLang].saveErr);
       }
     } catch (err) {
-      alert("Error saving data. Check your internet or Script URL.");
+      console.error("Submit error:", err);
+      showStatus('err', translations[currentLang].saveErr);
     } finally {
       btn.disabled = false;
       btn.textContent = translations[currentLang].btnAdd;
@@ -656,16 +685,16 @@
     btnEl.textContent = "...";
 
     try {
-      const res = await fetch(SCRIPT_URL, {
-        method: 'POST',
-        body: JSON.stringify({ action: 'handover', id: id })
-      });
-      const json = await res.json();
-      if (json.status === 'success') {
+      const ok = await sendPost({ action: 'handover', id: id });
+      if (ok) {
         await fetchData();
+      } else {
+        alert(translations[currentLang].saveErr);
+        btnEl.disabled = false;
+        btnEl.textContent = translations[currentLang].btnHandover;
       }
     } catch (err) {
-      alert("Error updating status.");
+      alert(translations[currentLang].saveErr);
       btnEl.disabled = false;
       btnEl.textContent = translations[currentLang].btnHandover;
     }
@@ -703,10 +732,10 @@
     const q = document.getElementById('searchInput').value.toLowerCase();
 
     const filtered = allRecords.filter(r =>
-      r.refNo.toLowerCase().includes(q) ||
-      r.itemDetails.toLowerCase().includes(q) ||
-      r.destination.toLowerCase().includes(q) ||
-      r.type.toLowerCase().includes(q)
+      (r.refNo || '').toLowerCase().includes(q) ||
+      (r.itemDetails || '').toLowerCase().includes(q) ||
+      (r.destination || '').toLowerCase().includes(q) ||
+      (r.type || '').toLowerCase().includes(q)
     );
 
     tbody.innerHTML = filtered.map(r => `
