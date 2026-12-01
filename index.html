@@ -370,12 +370,13 @@
 
     .search-bar {
       width: 100%;
-      padding: 10px 12px;
-      margin-bottom: 12px;
-      border: 1.5px solid #cbd5e1;
+      padding: 11px 14px;
+      margin-bottom: 14px;
+      border: 2px solid #cbd5e1;
       background: #ffffff;
-      border-radius: 10px;
-      font-size: 0.92rem;
+      border-radius: 12px;
+      font-size: 0.94rem;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
     }
 
     .loader {
@@ -456,7 +457,7 @@
     </div>
 
     <div class="card-title" data-i18n="pendingListTitle">Items Waiting for Handover</div>
-    <input type="text" id="pendingSearchInput" class="search-bar" onkeyup="renderPending()" placeholder="Search LPO, Issue No, Transfer No, Material..." />
+    <input type="text" id="pendingSearchInput" class="search-bar" oninput="renderPending()" placeholder="Search Pending: LPO, Issue No, Transfer No, Material, Give To..." />
     <div id="loadingPending" class="loader" data-i18n="loading">Loading data...</div>
     <div id="pendingList"></div>
   </div>
@@ -464,7 +465,7 @@
   <div id="view-history" class="hidden">
     <div class="card">
       <div class="card-title" data-i18n="historyTitle">All Material Logs (Received & Handed Over)</div>
-      <input type="text" id="searchInput" class="search-bar" onkeyup="renderHistory()" placeholder="Search LPO, SAP No, Item, Destination..." />
+      <input type="text" id="searchInput" class="search-bar" oninput="renderHistory()" placeholder="Search History: LPO, SAP No, Item, Destination..." />
       <div class="table-wrap">
         <table>
           <thead>
@@ -510,9 +511,9 @@
       savedOk: "Saved to Google Sheet!",
       saveErr: "Could not save. Check Apps Script deployment ('Anyone') and 'Data' sheet tab name.",
       pendingListTitle: "Waiting to Hand Over",
-      pendingSearchPlaceholder: "Search LPO, Issue No, Transfer No, Material...",
+      pendingSearchPlaceholder: "Search Pending: LPO, Issue No, Transfer No, Material, Give To...",
       loading: "Loading data from Google Sheet...",
-      noPending: "No pending materials. All items handed over!",
+      noPending: "No pending materials found.",
       giveTo: "Give To:",
       receivedAt: "Received:",
       btnHandover: "✓ Handed Over",
@@ -526,7 +527,7 @@
       thStatus: "Status",
       statusPending: "Pending",
       statusDelivered: "Handed Over",
-      searchPlaceholder: "Search LPO, SAP No, Item or Person..."
+      searchPlaceholder: "Search History: LPO, SAP No, Item or Person..."
     },
     bn: {
       appTitle: "স্টোর মালামাল ট্র্যাকার",
@@ -547,9 +548,9 @@
       savedOk: "গুগল শিটে সেভ হয়েছে!",
       saveErr: "সেভ করা যায়নি। Apps Script ডিপ্লয়মেন্ট ('Anyone') এবং 'Data' শিট নাম যাচাই করুন।",
       pendingListTitle: "হস্তান্তরের অপেক্ষায় থাকা মালামাল",
-      pendingSearchPlaceholder: "LPO, ইস্যু নম্বর, ট্রান্সফার নম্বর বা মালামাল খুঁজুন...",
+      pendingSearchPlaceholder: "খুঁজুন: LPO, ইস্যু নম্বর, ট্রান্সফার নম্বর, মালামাল বা নাম...",
       loading: "গুগল শিট থেকে তথ্য লোড হচ্ছে...",
-      noPending: "দেওয়ার মতো কোনো মালামাল বাকি নেই!",
+      noPending: "কোনো বাকি মালামাল পাওয়া যায়নি।",
       giveTo: "কাকে দেবেন:",
       receivedAt: "আসার সময়:",
       btnHandover: "✓ দেওয়া হয়েছে",
@@ -563,7 +564,7 @@
       thStatus: "অবস্থা",
       statusPending: "বাকি আছে",
       statusDelivered: "দেওয়া হয়েছে",
-      searchPlaceholder: "LPO, SAP নম্বর, মালামাল বা নাম খুঁজুন..."
+      searchPlaceholder: "ইতিহাস খুঁজুন: LPO, SAP নম্বর, মালামাল বা নাম..."
     }
   };
 
@@ -713,6 +714,7 @@
     const pending = allPending.filter(r =>
       (r.refNo || '').toLowerCase().includes(q) ||
       (r.itemDetails || '').toLowerCase().includes(q) ||
+      (r.destination || '').toLowerCase().includes(q) ||
       (r.type || '').toLowerCase().includes(q) ||
       formatTypeLabel(r.type).toLowerCase().includes(q)
     );
