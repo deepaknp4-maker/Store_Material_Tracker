@@ -456,6 +456,7 @@
     </div>
 
     <div class="card-title" data-i18n="pendingListTitle">Items Waiting for Handover</div>
+    <input type="text" id="pendingSearchInput" class="search-bar" onkeyup="renderPending()" placeholder="Search LPO, Issue No, Transfer No, Material..." />
     <div id="loadingPending" class="loader" data-i18n="loading">Loading data...</div>
     <div id="pendingList"></div>
   </div>
@@ -509,6 +510,7 @@
       savedOk: "Saved to Google Sheet!",
       saveErr: "Could not save. Check Apps Script deployment ('Anyone') and 'Data' sheet tab name.",
       pendingListTitle: "Waiting to Hand Over",
+      pendingSearchPlaceholder: "Search LPO, Issue No, Transfer No, Material...",
       loading: "Loading data from Google Sheet...",
       noPending: "No pending materials. All items handed over!",
       giveTo: "Give To:",
@@ -545,6 +547,7 @@
       savedOk: "গুগল শিটে সেভ হয়েছে!",
       saveErr: "সেভ করা যায়নি। Apps Script ডিপ্লয়মেন্ট ('Anyone') এবং 'Data' শিট নাম যাচাই করুন।",
       pendingListTitle: "হস্তান্তরের অপেক্ষায় থাকা মালামাল",
+      pendingSearchPlaceholder: "LPO, ইস্যু নম্বর, ট্রান্সফার নম্বর বা মালামাল খুঁজুন...",
       loading: "গুগল শিট থেকে তথ্য লোড হচ্ছে...",
       noPending: "দেওয়ার মতো কোনো মালামাল বাকি নেই!",
       giveTo: "কাকে দেবেন:",
@@ -580,6 +583,7 @@
       if (translations[lang][key]) el.textContent = translations[lang][key];
     });
 
+    document.getElementById('pendingSearchInput').placeholder = translations[lang].pendingSearchPlaceholder;
     document.getElementById('searchInput').placeholder = translations[lang].searchPlaceholder;
     updateRefLabel();
     renderPending();
@@ -702,8 +706,16 @@
 
   function renderPending() {
     const listEl = document.getElementById('pendingList');
-    const pending = allRecords.filter(r => r.status === 'Pending');
-    document.getElementById('pending-count').textContent = pending.length;
+    const q = (document.getElementById('pendingSearchInput')?.value || '').toLowerCase();
+    const allPending = allRecords.filter(r => r.status === 'Pending');
+    document.getElementById('pending-count').textContent = allPending.length;
+
+    const pending = allPending.filter(r =>
+      (r.refNo || '').toLowerCase().includes(q) ||
+      (r.itemDetails || '').toLowerCase().includes(q) ||
+      (r.type || '').toLowerCase().includes(q) ||
+      formatTypeLabel(r.type).toLowerCase().includes(q)
+    );
 
     if (pending.length === 0) {
       listEl.innerHTML = `<div class="loader">${translations[currentLang].noPending}</div>`;
