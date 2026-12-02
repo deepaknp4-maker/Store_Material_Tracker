@@ -457,7 +457,7 @@
     </div>
 
     <div class="card-title" data-i18n="pendingListTitle">Items Waiting for Handover</div>
-    <input type="text" id="pendingSearchInput" class="search-bar" oninput="renderPending()" placeholder="Search Pending: LPO, Issue No, Transfer No, Material, Give To..." />
+    <input type="text" id="pendingSearchInput" class="search-bar" oninput="renderPending()" placeholder="Search Pending: LPO, Issue No, Transfer No, Material, Handover To (Site / Person / Dept)..." />
     <div id="loadingPending" class="loader" data-i18n="loading">Loading data...</div>
     <div id="pendingList"></div>
   </div>
@@ -465,7 +465,7 @@
   <div id="view-history" class="hidden">
     <div class="card">
       <div class="card-title" data-i18n="historyTitle">All Material Logs (Received & Handed Over)</div>
-      <input type="text" id="searchInput" class="search-bar" oninput="renderHistory()" placeholder="Search History: LPO, SAP No, Item, Destination..." />
+      <input type="text" id="searchInput" class="search-bar" oninput="renderHistory()" placeholder="Search History: LPO, SAP No, Material, Handover To (Site / Person / Dept)..." />
       <div class="table-wrap">
         <table>
           <thead>
@@ -505,13 +505,13 @@
       refTransfer: "SAP Transfer Number *",
       qtyLabel: "Quantity / Unit",
       itemLabel: "Material Description *",
-      destLabel: "Handover To (Person / Site / Dept) *",
+      destLabel: "Handover To (Site / Person / Dept) *",
       btnAdd: "Add to List",
       saving: "Saving...",
       savedOk: "Saved to Google Sheet!",
       saveErr: "Could not save. Check Apps Script deployment ('Anyone') and 'Data' sheet tab name.",
       pendingListTitle: "Waiting to Hand Over",
-      pendingSearchPlaceholder: "Search Pending: LPO, Issue No, Transfer No, Material, Give To...",
+      pendingSearchPlaceholder: "Search Pending: LPO, Issue No, Transfer No, Material, Handover To (Site / Person / Dept)...",
       loading: "Loading data from Google Sheet...",
       noPending: "No pending materials found.",
       giveTo: "Give To:",
@@ -527,7 +527,7 @@
       thStatus: "Status",
       statusPending: "Pending",
       statusDelivered: "Handed Over",
-      searchPlaceholder: "Search History: LPO, SAP No, Item or Person..."
+      searchPlaceholder: "Search History: LPO, SAP No, Material, Handover To (Site / Person / Dept)..."
     },
     bn: {
       appTitle: "স্টোর মালামাল ট্র্যাকার",
@@ -542,13 +542,13 @@
       refTransfer: "SAP ট্রান্সফার নম্বর *",
       qtyLabel: "পরিমাণ (Quantity)",
       itemLabel: "মালামালের বিবরণ *",
-      destLabel: "কাকে দিতে হবে (ব্যক্তি / সাইট / বিভাগ) *",
+      destLabel: "কাকে দিতে হবে (সাইট / ব্যক্তি / বিভাগ) *",
       btnAdd: "তালিকায় যোগ করুন",
       saving: "সেভ হচ্ছে...",
       savedOk: "গুগল শিটে সেভ হয়েছে!",
       saveErr: "সেভ করা যায়নি। Apps Script ডিপ্লয়মেন্ট ('Anyone') এবং 'Data' শিট নাম যাচাই করুন।",
       pendingListTitle: "হস্তান্তরের অপেক্ষায় থাকা মালামাল",
-      pendingSearchPlaceholder: "খুঁজুন: LPO, ইস্যু নম্বর, ট্রান্সফার নম্বর, মালামাল বা নাম...",
+      pendingSearchPlaceholder: "খুঁজুন: LPO, ইস্যু নম্বর, ট্রান্সফার নম্বর, মালামাল, কাকে দিতে হবে (সাইট / ব্যক্তি / বিভাগ)...",
       loading: "গুগল শিট থেকে তথ্য লোড হচ্ছে...",
       noPending: "কোনো বাকি মালামাল পাওয়া যায়নি।",
       giveTo: "কাকে দেবেন:",
@@ -564,7 +564,7 @@
       thStatus: "অবস্থা",
       statusPending: "বাকি আছে",
       statusDelivered: "দেওয়া হয়েছে",
-      searchPlaceholder: "ইতিহাস খুঁজুন: LPO, SAP নম্বর, মালামাল বা নাম..."
+      searchPlaceholder: "ইতিহাস খুঁজুন: LPO, SAP নম্বর, মালামাল, কাকে দিতে হবে (সাইট / ব্যক্তি / বিভাগ)..."
     }
   };
 
@@ -749,7 +749,8 @@
       (r.refNo || '').toLowerCase().includes(q) ||
       (r.itemDetails || '').toLowerCase().includes(q) ||
       (r.destination || '').toLowerCase().includes(q) ||
-      (r.type || '').toLowerCase().includes(q)
+      (r.type || '').toLowerCase().includes(q) ||
+      formatTypeLabel(r.type).toLowerCase().includes(q)
     );
 
     tbody.innerHTML = filtered.map(r => `
