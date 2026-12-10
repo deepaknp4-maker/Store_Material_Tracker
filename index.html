@@ -509,6 +509,7 @@
       btnAdd: "Add to List",
       saving: "Saving...",
       savedOk: "Saved to Google Sheet!",
+      alreadyUploaded: "Already uploaded! Duplicate number not allowed.",
       saveErr: "Could not save. Check Apps Script deployment ('Anyone') and 'Data' sheet tab name.",
       pendingListTitle: "Waiting to Hand Over",
       pendingSearchPlaceholder: "Search Pending: LPO, Issue No, Transfer No, Material, Handover To (Site / Person / Dept)...",
@@ -546,6 +547,7 @@
       btnAdd: "তালিকায় যোগ করুন",
       saving: "সেভ হচ্ছে...",
       savedOk: "গুগল শিটে সেভ হয়েছে!",
+      alreadyUploaded: "ইতিমধ্যেই আপলোড করা হয়েছে! একই নম্বর গ্রহণযোগ্য নয়।",
       saveErr: "সেভ করা যায়নি। Apps Script ডিপ্লয়মেন্ট ('Anyone') এবং 'Data' শিট নাম যাচাই করুন।",
       pendingListTitle: "হস্তান্তরের অপেক্ষায় থাকা মালামাল",
       pendingSearchPlaceholder: "খুঁজুন: LPO, ইস্যু নম্বর, ট্রান্সফার নম্বর, মালামাল, কাকে দিতে হবে (সাইট / ব্যক্তি / বিভাগ)...",
@@ -649,8 +651,24 @@
     }
   }
 
+  function isDuplicateRef(type, refNo) {
+    const cleanRef = (refNo || '').trim().toLowerCase();
+    return allRecords.some(r =>
+      (r.type || '') === type &&
+      (r.refNo || '').toString().trim().toLowerCase() === cleanRef
+    );
+  }
+
   async function addMaterial(e) {
     e.preventDefault();
+    const type = document.querySelector('input[name="matType"]:checked').value;
+    const refNo = document.getElementById('refNo').value.trim();
+
+    if (isDuplicateRef(type, refNo)) {
+      showStatus('err', translations[currentLang].alreadyUploaded);
+      return;
+    }
+
     const btn = document.getElementById('submitBtn');
     btn.disabled = true;
     btn.textContent = translations[currentLang].saving;
@@ -658,8 +676,8 @@
 
     const payload = {
       action: 'add',
-      type: document.querySelector('input[name="matType"]:checked').value,
-      refNo: document.getElementById('refNo').value.trim(),
+      type: type,
+      refNo: refNo,
       qty: document.getElementById('qty').value.trim() || '1',
       itemDetails: document.getElementById('itemDetails').value.trim(),
       destination: document.getElementById('destination').value.trim()
