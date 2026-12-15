@@ -474,7 +474,7 @@
               <th data-i18n="thItem">Material</th>
               <th data-i18n="thDest">Give To</th>
               <th data-i18n="thReceived">Received Date</th>
-              <th data-i18n="thHanded">Handed Over Date</th>
+              <th data-i18n="thHanded">Handed Over</th>
               <th data-i18n="thStatus">Status</th>
             </tr>
           </thead>
@@ -518,13 +518,14 @@
       giveTo: "Give To:",
       receivedAt: "Received:",
       btnHandover: "✓ Handed Over",
-      confirmHandover: "Confirm this material has been handed over?",
+      promptHandoverTo: "Who received this material? (Enter name / site)",
+      enterNameRequired: "Please enter who received the material.",
       historyTitle: "Complete Material History",
-      thType: "Type / Ref No",
+      thType: "Type & No.",
       thItem: "Material & Qty",
-      thDest: "Handover To",
+      thDest: "Planned To",
       thReceived: "Received Time",
-      thHanded: "Handed Over Time",
+      thHanded: "Handed Over To & Time",
       thStatus: "Status",
       statusPending: "Pending",
       statusDelivered: "Handed Over",
@@ -556,13 +557,14 @@
       giveTo: "কাকে দেবেন:",
       receivedAt: "আসার সময়:",
       btnHandover: "✓ দেওয়া হয়েছে",
-      confirmHandover: "আপনি কি নিশ্চিত যে এই মালামালটি হস্তান্তর করা হয়েছে?",
+      promptHandoverTo: "মালামালটি কাকে দেওয়া হয়েছে? (নাম বা সাইট লিখুন)",
+      enterNameRequired: "অনুগ্রহ করে কাকে দেওয়া হয়েছে তার নাম লিখুন।",
       historyTitle: "সকল মালামালের হিসাব (আসা এবং দেওয়ার তারিখ)",
       thType: "ধরন ও নম্বর",
       thItem: "মালামাল ও পরিমাণ",
-      thDest: "কাকে দেওয়া হয়েছে",
+      thDest: "নির্ধারিত প্রাপক",
       thReceived: "আসার তারিখ ও সময়",
-      thHanded: "দেওয়ার তারিখ ও সময়",
+      thHanded: "যাকে দেওয়া হয়েছে ও সময়",
       thStatus: "অবস্থা",
       statusPending: "বাকি আছে",
       statusDelivered: "দেওয়া হয়েছে",
@@ -702,13 +704,20 @@
     }
   }
 
-  async function markHandedOver(id, btnEl) {
-    if (!confirm(translations[currentLang].confirmHandover)) return;
+  async function markHandedOver(id, btnEl, defaultRecipient) {
+    const recipient = prompt(translations[currentLang].promptHandoverTo, defaultRecipient || '');
+    if (recipient === null) return; // User clicked Cancel
+    const cleanName = recipient.trim();
+    if (!cleanName) {
+      alert(translations[currentLang].enterNameRequired);
+      return;
+    }
+
     btnEl.disabled = true;
     btnEl.textContent = "...";
 
     try {
-      const ok = await sendPost({ action: 'handover', id: id });
+      const ok = await sendPost({ action: 'handover', id: id, handedOverTo: cleanName });
       if (ok) {
         await fetchData();
       } else {
@@ -733,6 +742,7 @@
       (r.refNo || '').toLowerCase().includes(q) ||
       (r.itemDetails || '').toLowerCase().includes(q) ||
       (r.destination || '').toLowerCase().includes(q) ||
+      (r.handedOverTo || '').toLowerCase().includes(q) ||
       (r.type || '').toLowerCase().includes(q) ||
       formatTypeLabel(r.type).toLowerCase().includes(q)
     );
@@ -742,7 +752,9 @@
       return;
     }
 
-    listEl.innerHTML = pending.map(item => `
+    listEl.innerHTML = pending.map(item => {
+      const safeDest = (item.destination || '').replace(/'/g, "\\'");
+      return `
       <div class="item-card ${item.type}">
         <div>
           <span class="tag ${item.type}">${formatTypeLabel(item.type)} : #${item.refNo}</span>
@@ -752,11 +764,11 @@
             ${translations[currentLang].receivedAt} ${item.receivedTime}
           </div>
         </div>
-        <button class="btn-handover" onclick="markHandedOver('${item.id}', this)">
+        <button class="btn-handover" onclick="markHandedOver('${item.id}', this, '${safeDest}')">
           ${translations[currentLang].btnHandover}
         </button>
       </div>
-    `).join('');
+    `}).join('');
   }
 
   function renderHistory() {
@@ -767,24 +779,29 @@
       (r.refNo || '').toLowerCase().includes(q) ||
       (r.itemDetails || '').toLowerCase().includes(q) ||
       (r.destination || '').toLowerCase().includes(q) ||
+      (r.handedOverTo || '').toLowerCase().includes(q) ||
       (r.type || '').toLowerCase().includes(q) ||
       formatTypeLabel(r.type).toLowerCase().includes(q)
     );
 
-    tbody.innerHTML = filtered.map(r => `
+    tbody.innerHTML = filtered.map(r => {
+      const handedDisplay = r.handedOverTo
+        ? `<strong>${r.handedOverTo}</strong><br><span style="color:#475569;font-size:0.8rem;">${r.handedOverTime || ''}</span>`
+        : (r.handedOverTime || '-');
+      return `
       <tr>
         <td><strong>${formatTypeLabel(r.type)}</strong><br><span style="color:#475569">#${r.refNo}</span></td>
         <td>${r.itemDetails} <small>(${r.qty})</small></td>
         <td><strong>${r.destination}</strong></td>
         <td>${r.receivedTime}</td>
-        <td>${r.handedOverTime || '-'}</td>
+        <td>${handedDisplay}</td>
         <td>
           <span class="status-pill status-${r.status}">
             ${r.status === 'Pending' ? translations[currentLang].statusPending : translations[currentLang].statusDelivered}
           </span>
         </td>
       </tr>
-    `).join('');
+    `}).join('');
   }
 
   fetchData();
