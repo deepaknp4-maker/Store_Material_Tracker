@@ -33,7 +33,7 @@
       padding-bottom: 48px;
       position: relative;
       background-color: #f0fdfa;
-     /*background-image: url("https://encrypted-tbn2.gstatic.com/licensed-image?q=tbn:ANd9GcS0KSZmMADPIdGRh_y4xIlQmo-0GCGWk8UnLCCkvB1jVAj-4Hyl6DEyRS6UhvMnJ4DVQ_IWREH7fsFZEa4");*/
+      /*background-image: url("https://encrypted-tbn2.gstatic.com/licensed-image?q=tbn:ANd9GcS0KSZmMADPIdGRh_y4xIlQmo-0GCGWk8UnLCCkvB1jVAj-4Hyl6DEyRS6UhvMnJ4DVQ_IWREH7fsFZEa4");*/
       background-image: url("https://www.tdgiworld.com/wp-content/uploads/indus-1500x630.jpg");
       background-size: cover;
       background-position: center bottom;
@@ -467,6 +467,92 @@
       font-size: 0.92rem;
     }
 
+    /* HANDOVER MODAL */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 200;
+      backdrop-filter: blur(3px);
+    }
+
+    .modal-backdrop.hidden { display: none; }
+
+    .modal-card {
+      width: 100%;
+      max-width: 420px;
+      background: #ffffff;
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: 0 18px 40px rgba(15, 23, 42, 0.3);
+      border-top: 5px solid #f97316;
+    }
+
+    .modal-title {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: #0f172a;
+      margin-bottom: 6px;
+    }
+
+    .modal-sub {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-bottom: 12px;
+    }
+
+    .modal-input {
+      width: 100%;
+      padding: 11px 12px;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 10px;
+      font-size: 0.95rem;
+      outline: none;
+    }
+
+    .modal-input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.2);
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .btn-cancel {
+      flex: 1;
+      padding: 11px;
+      border: 1.5px solid #cbd5e1;
+      background: #f8fafc;
+      color: #334155;
+      border-radius: 10px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-confirm {
+      flex: 1;
+      padding: 11px;
+      border: none;
+      background: linear-gradient(135deg, #f97316, #0d9488);
+      color: #ffffff;
+      border-radius: 10px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .btn-confirm:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      background: #94a3b8;
+    }
+
     .hidden { display: none; }
   </style>
 </head>
@@ -571,11 +657,32 @@
   </div>
 </div>
 
+<!-- HANDOVER MODAL -->
+<div id="handoverModal" class="modal-backdrop hidden" onclick="handleModalBackdropClick(event)">
+  <div class="modal-card">
+    <div class="modal-title" data-i18n="modalHandoverTitle">Confirm Handover</div>
+    <div class="modal-sub" id="modalItemInfo"></div>
+    <input
+      type="text"
+      id="modalRecipientInput"
+      class="modal-input"
+      oninput="syncConfirmButton()"
+      onkeydown="handleModalKeydown(event)"
+      autocomplete="off"
+    />
+    <div class="modal-actions">
+      <button type="button" class="btn-cancel" id="modalCancelBtn" onclick="closeHandoverModal()" data-i18n="btnCancel">Cancel</button>
+      <button type="button" class="btn-confirm" id="modalConfirmBtn" onclick="confirmHandoverModal()" disabled data-i18n="btnOk">OK</button>
+    </div>
+  </div>
+</div>
+
 <script>
   const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwLHW4A6EvSMmPrGQgXedP3s7h_re-4HSO8uyX_sbTH0VrOCRPOUV83oPHiME9QgD6w/exec";
 
   let currentLang = 'en';
   let allRecords = [];
+  let activeHandover = null;
 
   const translations = {
     en: {
@@ -604,8 +711,10 @@
       giveTo: "Give To:",
       receivedAt: "Received:",
       btnHandover: "✓ Handed Over",
-      promptHandoverTo: "Who received this material? (Enter name / site)",
-      enterNameRequired: "Please enter who received the material.",
+      modalHandoverTitle: "Confirm Handover",
+      modalPlaceholder: "Type who received this material...",
+      btnCancel: "Cancel",
+      btnOk: "OK",
       historyTitle: "Complete Material History",
       thType: "Type & No.",
       thItem: "Material & Qty",
@@ -643,8 +752,10 @@
       giveTo: "কাকে দেবেন:",
       receivedAt: "আসার সময়:",
       btnHandover: "✓ দেওয়া হয়েছে",
-      promptHandoverTo: "মালামালটি কাকে দেওয়া হয়েছে? (নাম বা সাইট লিখুন)",
-      enterNameRequired: "অনুগ্রহ করে কাকে দেওয়া হয়েছে তার নাম লিখুন।",
+      modalHandoverTitle: "হস্তান্তর নিশ্চিত করুন",
+      modalPlaceholder: "যাকে দেওয়া হয়েছে তার নাম লিখুন...",
+      btnCancel: "বাতিল",
+      btnOk: "OK",
       historyTitle: "সকল মালামালের হিসাব (আসা এবং দেওয়ার তারিখ)",
       thType: "ধরন ও নম্বর",
       thItem: "মালামাল ও পরিমাণ",
@@ -703,6 +814,7 @@
 
     document.getElementById('pendingSearchInput').placeholder = translations[lang].pendingSearchPlaceholder;
     document.getElementById('searchInput').placeholder = translations[lang].searchPlaceholder;
+    document.getElementById('modalRecipientInput').placeholder = translations[lang].modalPlaceholder;
     updateRefLabel();
     renderPending();
     renderHistory();
@@ -816,14 +928,54 @@
     }
   }
 
-  async function markHandedOver(id, btnEl, defaultRecipient) {
-    const recipient = prompt(translations[currentLang].promptHandoverTo, defaultRecipient || '');
-    if (recipient === null) return;
-    const cleanName = recipient.trim();
+  function openHandoverModal(id, btnEl, refNo, itemDetails) {
+    activeHandover = { id, btnEl };
+    document.getElementById('modalItemInfo').textContent = `#${refNo} — ${itemDetails}`;
+    const input = document.getElementById('modalRecipientInput');
+    input.value = '';
+    input.placeholder = translations[currentLang].modalPlaceholder;
+    syncConfirmButton();
+    document.getElementById('handoverModal').classList.remove('hidden');
+    setTimeout(() => input.focus(), 50);
+  }
+
+  function closeHandoverModal() {
+    document.getElementById('handoverModal').classList.add('hidden');
+    document.getElementById('modalRecipientInput').value = '';
+    activeHandover = null;
+    syncConfirmButton();
+  }
+
+  function handleModalBackdropClick(e) {
+    if (e.target.id === 'handoverModal') {
+      closeHandoverModal();
+    }
+  }
+
+  function handleModalKeydown(e) {
+    if (e.key === 'Escape') {
+      closeHandoverModal();
+    } else if (e.key === 'Enter' && !document.getElementById('modalConfirmBtn').disabled) {
+      e.preventDefault();
+      confirmHandoverModal();
+    }
+  }
+
+  function syncConfirmButton() {
+    const val = document.getElementById('modalRecipientInput').value.trim();
+    document.getElementById('modalConfirmBtn').disabled = val.length === 0;
+  }
+
+  async function confirmHandoverModal() {
+    if (!activeHandover) return;
+    const cleanName = document.getElementById('modalRecipientInput').value.trim();
     if (!cleanName) {
-      alert(translations[currentLang].enterNameRequired);
+      syncConfirmButton();
       return;
     }
+
+    const { id, btnEl } = activeHandover;
+    closeHandoverModal();
 
     btnEl.disabled = true;
     btnEl.textContent = "...";
@@ -864,7 +1016,8 @@
     }
 
     listEl.innerHTML = pending.map(item => {
-      const safeDest = (item.destination || '').replace(/'/g, "\\'");
+      const safeRef = String(item.refNo || '').replace(/'/g, "\\'");
+      const safeDetails = String(item.itemDetails || '').replace(/'/g, "\\'");
       return `
       <div class="item-card ${item.type}">
         <div>
@@ -875,7 +1028,7 @@
             ${translations[currentLang].receivedAt} <strong style="color: #0f766e;">${formatDateTime(item.receivedTime)}</strong>
           </div>
         </div>
-        <button class="btn-handover" onclick="markHandedOver('${item.id}', this, '${safeDest}')">
+        <button class="btn-handover" onclick="openHandoverModal('${item.id}', this, '${safeRef}', '${safeDetails}')">
           ${translations[currentLang].btnHandover}
         </button>
       </div>
