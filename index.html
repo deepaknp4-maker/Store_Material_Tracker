@@ -3,21 +3,21 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>NPD Store Material Tracker</title>
+  <title>Store Material Tracker</title>
   <style>
     :root {
-      --primary: #4f46e5;
-      --primary-dark: #3730a3;
-      --accent: #ec4899;
-      --success: #10b981;
-      --success-dark: #059669;
-      --card: rgba(255, 255, 255, 0.94);
+      --primary: #f97316;
+      --primary-dark: #c2410c;
+      --accent: #0d9488;
+      --success: #0d9488;
+      --success-dark: #0f766e;
+      --card: rgba(255, 255, 255, 0.96);
       --text: #0f172a;
       --muted: #475569;
       --border: #cbd5e1;
-      --lpo: #0284c7;
-      --issue: #d97706;
-      --transfer: #7c3aed;
+      --lpo: #0d9488;
+      --issue: #f97316;
+      --transfer: #d97706;
     }
 
     * {
@@ -32,7 +32,7 @@
       color: var(--text);
       padding-bottom: 48px;
       position: relative;
-      background-color: #e0f2fe;
+      background-color: #f0fdfa;
       background-image: url("https://encrypted-tbn2.gstatic.com/licensed-image?q=tbn:ANd9GcS0KSZmMADPIdGRh_y4xIlQmo-0GCGWk8UnLCCkvB1jVAj-4Hyl6DEyRS6UhvMnJ4DVQ_IWREH7fsFZEa4");
       background-size: cover;
       background-position: center bottom;
@@ -44,7 +44,7 @@
       content: "";
       position: fixed;
       inset: 0;
-      background: linear-gradient(135deg, rgba(79, 70, 229, 0.14), rgba(14, 165, 233, 0.14));
+      background: linear-gradient(135deg, rgba(249, 115, 22, 0.14), rgba(13, 148, 136, 0.18));
       pointer-events: none;
       z-index: 0;
     }
@@ -55,7 +55,7 @@
     }
 
     header {
-      background: linear-gradient(90deg, #4338ca 0%, #6d28d9 50%, #db2777 100%);
+      background: linear-gradient(90deg, #ea580c 0%, #f97316 52%, #0d9488 100%);
       color: #fff;
       padding: 14px 18px;
       display: flex;
@@ -76,7 +76,7 @@
 
     .lang-toggle {
       display: flex;
-      background: rgba(255, 255, 255, 0.22);
+      background: rgba(255, 255, 255, 0.24);
       border-radius: 999px;
       padding: 3px;
       backdrop-filter: blur(4px);
@@ -96,7 +96,7 @@
 
     .lang-btn.active {
       background: #ffffff;
-      color: #4338ca;
+      color: #c2410c;
       box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
     }
 
@@ -115,7 +115,7 @@
     .nav-btn {
       flex: 1;
       padding: 12px 14px;
-      border: 2px solid rgba(255, 255, 255, 0.85);
+      border: 2px solid rgba(255, 255, 255, 0.9);
       background: var(--card);
       border-radius: 12px;
       font-weight: 800;
@@ -132,12 +132,12 @@
 
     .nav-btn.active {
       border-color: #ffffff;
-      background: linear-gradient(135deg, #4f46e5, #0ea5e9);
+      background: linear-gradient(135deg, #f97316, #0d9488);
       color: #ffffff;
     }
 
     .badge-count {
-      background: #f43f5e;
+      background: #0f766e;
       color: #fff;
       padding: 2px 9px;
       border-radius: 999px;
@@ -156,18 +156,19 @@
       padding: 18px;
       box-shadow: 0 8px 24px rgba(15, 23, 42, 0.14);
       margin-bottom: 18px;
-      border: 1px solid rgba(255, 255, 255, 0.8);
+      border: 1px solid rgba(13, 148, 136, 0.25);
     }
 
     .card-title {
       font-size: 1.02rem;
       font-weight: 800;
       margin-bottom: 14px;
-      color: #312e81;
+      color: #9a3412;
       display: inline-block;
-      background: rgba(255, 255, 255, 0.92);
+      background: rgba(255, 255, 255, 0.95);
       padding: 6px 12px;
       border-radius: 10px;
+      border-left: 4px solid #f97316;
       box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
     }
 
@@ -195,20 +196,20 @@
 
     .type-option input:checked + .type-label.lpo {
       border-color: var(--lpo);
-      background: linear-gradient(135deg, #e0f2fe, #bae6fd);
-      color: #0369a1;
+      background: linear-gradient(135deg, #ccfbf1, #99f6e4);
+      color: #0f766e;
     }
 
     .type-option input:checked + .type-label.issue {
       border-color: var(--issue);
-      background: linear-gradient(135deg, #fef3c7, #fde68a);
-      color: #b45309;
+      background: linear-gradient(135deg, #ffedd5, #fed7aa);
+      color: #c2410c;
     }
 
     .type-option input:checked + .type-label.transfer {
       border-color: var(--transfer);
-      background: linear-gradient(135deg, #ede9fe, #ddd6fe);
-      color: #5b21b6;
+      background: linear-gradient(135deg, #fef3c7, #fde68a);
+      color: #b45309;
     }
 
     .form-grid {
@@ -248,22 +249,22 @@
     }
 
     input:focus {
-      border-color: var(--primary);
-      box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.18);
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.2);
     }
 
     .btn-submit {
       width: 100%;
       margin-top: 14px;
       padding: 13px;
-      background: linear-gradient(90deg, #4f46e5, #0284c7, #ec4899);
+      background: linear-gradient(90deg, #ea580c, #f97316, #0d9488);
       color: #fff;
       border: none;
       border-radius: 10px;
       font-size: 1rem;
       font-weight: 800;
       cursor: pointer;
-      box-shadow: 0 4px 12px rgba(79, 70, 229, 0.35);
+      box-shadow: 0 4px 12px rgba(234, 88, 12, 0.35);
       transition: transform 0.1s, opacity 0.2s;
     }
 
@@ -279,7 +280,7 @@
       display: none;
     }
     .status-msg.err { display: block; background: #fee2e2; color: #991b1b; }
-    .status-msg.ok { display: block; background: #dcfce7; color: #166534; }
+    .status-msg.ok { display: block; background: #ccfbf1; color: #0f766e; }
 
     .item-card {
       background: var(--card);
@@ -287,7 +288,7 @@
       border-radius: 14px;
       padding: 15px;
       margin-bottom: 12px;
-      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.14);
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.12);
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -308,9 +309,9 @@
       margin-bottom: 6px;
     }
 
-    .tag.LPO { background: #e0f2fe; color: #0369a1; }
-    .tag.SAP_Issue { background: #fef3c7; color: #b45309; }
-    .tag.SAP_Transfer { background: #ede9fe; color: #5b21b6; }
+    .tag.LPO { background: #ccfbf1; color: #0f766e; }
+    .tag.SAP_Issue { background: #ffedd5; color: #c2410c; }
+    .tag.SAP_Transfer { background: #fef3c7; color: #b45309; }
 
     .item-main {
       font-size: 1.04rem;
@@ -328,14 +329,14 @@
     .dest-highlight {
       color: #0f172a;
       font-weight: 800;
-      background: #fef9c3;
+      background: #fef3c7;
       padding: 2px 8px;
       border-radius: 6px;
-      border: 1px solid #facc15;
+      border: 1px solid #f59e0b;
     }
 
     .btn-handover {
-      background: linear-gradient(135deg, var(--success), var(--success-dark));
+      background: linear-gradient(135deg, #f97316, #0d9488);
       color: #fff;
       border: none;
       padding: 11px 18px;
@@ -344,18 +345,18 @@
       font-size: 0.9rem;
       cursor: pointer;
       white-space: nowrap;
-      box-shadow: 0 3px 10px rgba(16, 185, 129, 0.35);
+      box-shadow: 0 3px 10px rgba(13, 148, 136, 0.35);
     }
 
-    .btn-handover:hover { filter: brightness(1.05); }
+    .btn-handover:hover { filter: brightness(1.06); }
 
     .table-wrap { overflow-x: auto; }
     table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
     th, td { padding: 10px 8px; border-bottom: 1px solid #e2e8f0; text-align: left; }
     th {
-      background: linear-gradient(90deg, #eef2ff, #fdf2f8);
+      background: linear-gradient(90deg, #ffedd5, #ccfbf1);
       font-weight: 800;
-      color: #1e293b;
+      color: #0f172a;
     }
 
     .status-pill {
@@ -365,28 +366,104 @@
       font-weight: 800;
     }
 
-    .status-Pending { background: #fef3c7; color: #b45309; }
-    .status-Delivered { background: #dcfce7; color: #15803d; }
+    .status-Pending { background: #ffedd5; color: #c2410c; }
+    .status-Delivered { background: #ccfbf1; color: #0f766e; }
 
     .search-bar {
       width: 100%;
       padding: 11px 14px;
       margin-bottom: 14px;
-      border: 2px solid #cbd5e1;
+      border: 2px solid #99f6e4;
       background: #ffffff;
       border-radius: 12px;
       font-size: 0.94rem;
       box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
     }
 
-    .loader {
-      text-align: center;
-      padding: 18px;
-      color: #0f172a;
-      background: rgba(255, 255, 255, 0.9);
-      border-radius: 12px;
-      font-weight: 700;
+    .search-bar:focus {
+      outline: none;
+      border-color: #f97316;
+    }
+
+    /* WAREHOUSE LOADING ANIMATION */
+    .loader-container {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      background: rgba(255, 255, 255, 0.95);
+      border-radius: 16px;
       box-shadow: 0 4px 12px rgba(15, 23, 42, 0.1);
+      margin: 14px 0;
+    }
+
+    .warehouse-loader {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      position: relative;
+      width: 100px;
+      height: 60px;
+      margin-bottom: 14px;
+    }
+
+    .box-anim {
+      width: 32px;
+      height: 32px;
+      background: #f97316;
+      border: 2px solid #0f766e;
+      border-radius: 4px;
+      position: relative;
+      animation: boxMove 1.6s infinite ease-in-out;
+      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.15);
+    }
+
+    .box-anim::after {
+      content: "";
+      position: absolute;
+      top: 50%;
+      left: 0;
+      width: 100%;
+      height: 4px;
+      background: #0f766e;
+      transform: translateY(-50%);
+    }
+
+    .box-anim::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 50%;
+      width: 4px;
+      height: 100%;
+      background: #0f766e;
+      transform: translateX(-50%);
+    }
+
+    .shelf-line {
+      position: absolute;
+      bottom: 8px;
+      left: 0;
+      width: 100%;
+      height: 4px;
+      background: #0d9488;
+      border-radius: 2px;
+    }
+
+    @keyframes boxMove {
+      0% { transform: translateX(-35px) scale(0.9) rotate(0deg); opacity: 0.4; }
+      25% { transform: translateX(-15px) scale(1.1) rotate(15deg); opacity: 1; }
+      50% { transform: translateX(0px) scale(1.0) rotate(0deg); }
+      75% { transform: translateX(15px) scale(1.1) rotate(-15deg); opacity: 1; }
+      100% { transform: translateX(35px) scale(0.9) rotate(0deg); opacity: 0.4; }
+    }
+
+    .loader-text {
+      color: #0f766e;
+      font-weight: 700;
+      font-size: 0.92rem;
     }
 
     .hidden { display: none; }
@@ -457,15 +534,23 @@
     </div>
 
     <div class="card-title" data-i18n="pendingListTitle">Items Waiting for Handover</div>
-    <input type="text" id="pendingSearchInput" class="search-bar" oninput="renderPending()" placeholder="Search Pending: LPO, Issue No, Transfer No, Material, Handover To (Site / Person / Dept)..." />
-    <div id="loadingPending" class="loader" data-i18n="loading">Loading data...</div>
+    <input type="text" id="pendingSearchInput" class="search-bar" oninput="renderPending()" placeholder="Search Pending: LPO, Issue No, Transfer No, Material, Handover To..." />
+
+    <div id="loadingPending" class="loader-container">
+      <div class="warehouse-loader">
+        <div class="box-anim"></div>
+        <div class="shelf-line"></div>
+      </div>
+      <div class="loader-text" data-i18n="loading">Loading data from Google Sheet...</div>
+    </div>
+
     <div id="pendingList"></div>
   </div>
 
   <div id="view-history" class="hidden">
     <div class="card">
       <div class="card-title" data-i18n="historyTitle">All Material Logs (Received & Handed Over)</div>
-      <input type="text" id="searchInput" class="search-bar" oninput="renderHistory()" placeholder="Search History: LPO, SAP No, Material, Handover To (Site / Person / Dept)..." />
+      <input type="text" id="searchInput" class="search-bar" oninput="renderHistory()" placeholder="Search History: LPO, SAP No, Material, Handover To..." />
       <div class="table-wrap">
         <table>
           <thead>
@@ -512,7 +597,7 @@
       alreadyUploaded: "Already uploaded! Duplicate number not allowed.",
       saveErr: "Could not save. Check Apps Script deployment ('Anyone') and 'Data' sheet tab name.",
       pendingListTitle: "Waiting to Hand Over",
-      pendingSearchPlaceholder: "Search Pending: LPO, Issue No, Transfer No, Material, Handover To (Site / Person / Dept)...",
+      pendingSearchPlaceholder: "Search Pending: LPO, Issue No, Transfer No, Material, Handover To...",
       loading: "Loading data from Google Sheet...",
       noPending: "No pending materials found.",
       giveTo: "Give To:",
@@ -529,7 +614,7 @@
       thStatus: "Status",
       statusPending: "Pending",
       statusDelivered: "Handed Over",
-      searchPlaceholder: "Search History: LPO, SAP No, Material, Handover To (Site / Person / Dept)..."
+      searchPlaceholder: "Search History: LPO, SAP No, Material, Handover To..."
     },
     bn: {
       appTitle: "স্টোর মালামাল ট্র্যাকার",
@@ -551,7 +636,7 @@
       alreadyUploaded: "ইতিমধ্যেই আপলোড করা হয়েছে! একই নম্বর গ্রহণযোগ্য নয়।",
       saveErr: "সেভ করা যায়নি। Apps Script ডিপ্লয়মেন্ট ('Anyone') এবং 'Data' শিট নাম যাচাই করুন।",
       pendingListTitle: "হস্তান্তরের অপেক্ষায় থাকা মালামাল",
-      pendingSearchPlaceholder: "খুঁজুন: LPO, ইস্যু নম্বর, ট্রান্সফার নম্বর, মালামাল, কাকে দিতে হবে (সাইট / ব্যক্তি / বিভাগ)...",
+      pendingSearchPlaceholder: "খুঁজুন: LPO, ইস্যু নম্বর, ট্রান্সফার নম্বর, মালামাল, কাকে দিতে হবে...",
       loading: "গুগল শিট থেকে তথ্য লোড হচ্ছে...",
       noPending: "কোনো বাকি মালামাল পাওয়া যায়নি।",
       giveTo: "কাকে দেবেন:",
@@ -568,9 +653,36 @@
       thStatus: "অবস্থা",
       statusPending: "বাকি আছে",
       statusDelivered: "দেওয়া হয়েছে",
-      searchPlaceholder: "ইতিহাস খুঁজুন: LPO, SAP নম্বর, মালামাল, কাকে দিতে হবে (সাইট / ব্যক্তি / বিভাগ)..."
+      searchPlaceholder: "ইতিহাস খুঁজুন: LPO, SAP নম্বর, মালামাল, কাকে দিতে হবে..."
     }
   };
+
+  function formatDateTime(dateStr) {
+    if (!dateStr) return '';
+    try {
+      if (typeof dateStr === 'string' && dateStr.includes('-') && (dateStr.includes('AM') || dateStr.includes('PM'))) {
+        return dateStr;
+      }
+
+      const d = new Date(dateStr);
+      if (isNaN(d.getTime())) return dateStr;
+
+      const day = String(d.getDate()).padStart(2, '0');
+      const month = String(d.getMonth() + 1).padStart(2, '0');
+      const year = d.getFullYear();
+
+      let hours = d.getHours();
+      const minutes = String(d.getMinutes()).padStart(2, '0');
+      const ampm = hours >= 12 ? 'PM' : 'AM';
+      hours = hours % 12;
+      hours = hours ? hours : 12;
+      const strTime = String(hours).padStart(2, '0') + ':' + minutes + ' ' + ampm;
+
+      return `${day}/${month}/${year}  -  ${strTime}`;
+    } catch (e) {
+      return dateStr;
+    }
+  }
 
   function showStatus(type, text) {
     const el = document.getElementById('formStatus');
@@ -634,7 +746,6 @@
 
   async function fetchData() {
     document.getElementById('loadingPending').classList.remove('hidden');
-    document.getElementById('loadingPending').textContent = translations[currentLang].loading;
     try {
       const res = await fetch(`${SCRIPT_URL}?t=${Date.now()}`);
       const json = await res.json();
@@ -643,11 +754,11 @@
         renderPending();
         renderHistory();
       } else {
-        document.getElementById('loadingPending').textContent = translations[currentLang].saveErr;
+        document.getElementById('loadingPending').querySelector('.loader-text').textContent = translations[currentLang].saveErr;
       }
     } catch (err) {
       console.error("Fetch error:", err);
-      document.getElementById('loadingPending').textContent = translations[currentLang].saveErr;
+      document.getElementById('loadingPending').querySelector('.loader-text').textContent = translations[currentLang].saveErr;
     } finally {
       document.getElementById('loadingPending').classList.add('hidden');
     }
@@ -706,7 +817,7 @@
 
   async function markHandedOver(id, btnEl, defaultRecipient) {
     const recipient = prompt(translations[currentLang].promptHandoverTo, defaultRecipient || '');
-    if (recipient === null) return; // User clicked Cancel
+    if (recipient === null) return;
     const cleanName = recipient.trim();
     if (!cleanName) {
       alert(translations[currentLang].enterNameRequired);
@@ -742,13 +853,12 @@
       (r.refNo || '').toLowerCase().includes(q) ||
       (r.itemDetails || '').toLowerCase().includes(q) ||
       (r.destination || '').toLowerCase().includes(q) ||
-      (r.handedOverTo || '').toLowerCase().includes(q) ||
       (r.type || '').toLowerCase().includes(q) ||
       formatTypeLabel(r.type).toLowerCase().includes(q)
     );
 
     if (pending.length === 0) {
-      listEl.innerHTML = `<div class="loader">${translations[currentLang].noPending}</div>`;
+      listEl.innerHTML = `<div class="loader-container"><div class="loader-text">${translations[currentLang].noPending}</div></div>`;
       return;
     }
 
@@ -761,14 +871,15 @@
           <div class="item-main">${item.itemDetails} <span style="font-weight:600;color:#475569;">(${item.qty})</span></div>
           <div class="item-sub">
             ${translations[currentLang].giveTo} <span class="dest-highlight">${item.destination}</span><br/>
-            ${translations[currentLang].receivedAt} ${item.receivedTime}
+            ${translations[currentLang].receivedAt} <strong style="color: #0f766e;">${formatDateTime(item.receivedTime)}</strong>
           </div>
         </div>
         <button class="btn-handover" onclick="markHandedOver('${item.id}', this, '${safeDest}')">
           ${translations[currentLang].btnHandover}
         </button>
       </div>
-    `}).join('');
+    `;
+    }).join('');
   }
 
   function renderHistory() {
@@ -786,14 +897,14 @@
 
     tbody.innerHTML = filtered.map(r => {
       const handedDisplay = r.handedOverTo
-        ? `<strong>${r.handedOverTo}</strong><br><span style="color:#475569;font-size:0.8rem;">${r.handedOverTime || ''}</span>`
-        : (r.handedOverTime || '-');
+        ? `<strong>${r.handedOverTo}</strong><br><span style="color:#475569;font-size:0.8rem;">${formatDateTime(r.handedOverTime)}</span>`
+        : (r.handedOverTime ? formatDateTime(r.handedOverTime) : '-');
       return `
       <tr>
         <td><strong>${formatTypeLabel(r.type)}</strong><br><span style="color:#475569">#${r.refNo}</span></td>
         <td>${r.itemDetails} <small>(${r.qty})</small></td>
         <td><strong>${r.destination}</strong></td>
-        <td>${r.receivedTime}</td>
+        <td>${formatDateTime(r.receivedTime)}</td>
         <td>${handedDisplay}</td>
         <td>
           <span class="status-pill status-${r.status}">
@@ -801,7 +912,8 @@
           </span>
         </td>
       </tr>
-    `}).join('');
+    `;
+    }).join('');
   }
 
   fetchData();
